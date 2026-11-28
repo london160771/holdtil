@@ -273,7 +273,7 @@ Status: ⬜ to do · ✅ done
 
 | # | Task | Status |
 |---|---|---|
-| M1 | Apply to Stocks Maxxing (closes Dec 5, 11:59pm EST) | ⬜ |
+| M1 | Apply to Stocks Maxxing (closes Dec 5, 11:59pm EST) | ✅ 2026-11-28 (submitted by owner; final submission form not out yet, due Dec 12 23:59 UTC) |
 | M2 | Check you can hold NVDAc from Nigeria | ✅ 2026-11-24 (bought ~$1 on Aerodrome) |
 | M3 | Create the GitHub repo | ✅ 2026-11-24 |
 | M4 | Create MongoDB Atlas free cluster | ⬜ |
