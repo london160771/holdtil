@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
-import { usd, tokenAmount, short } from '../format.js';
+import { usd, tokenAmount, short, usdToUnits, unitsToUsdInput } from '../format.js';
 import GrantPermission from '../components/GrantPermission.jsx';
 import AgentForm from '../components/AgentForm.jsx';
 import { revokePermission } from '../wallet.js';
@@ -48,6 +48,8 @@ export default function Dashboard({ me, reload }) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [showGrant, setShowGrant] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
+  const [editLimit, setEditLimit] = useState(false);
+  const [limitInput, setLimitInput] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -77,6 +79,18 @@ export default function Dashboard({ me, reload }) {
       setError(e.message || 'The wallet did not revoke');
     } finally {
       setRevoking(null);
+    }
+  };
+
+  const saveLimit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      await api('/v1/me', { method: 'PATCH', body: { dailyLimitUsdc: usdToUnits(limitInput) } });
+      setEditLimit(false);
+      await reload();
+    } catch (err) {
+      setError(err.message);
     }
   };
 
@@ -117,9 +131,23 @@ export default function Dashboard({ me, reload }) {
         </div>
       )}
 
+      {editLimit && (
+        <form className="panel mb-3 d-flex flex-wrap gap-2 align-items-end" onSubmit={saveLimit}>
+          <div>
+            <label className="form-label small" htmlFor="account-limit">Daily limit for all your agents together ($, up to 100)</label>
+            <input id="account-limit" className="form-control" inputMode="decimal" value={limitInput} onChange={(e) => setLimitInput(e.target.value)} />
+          </div>
+          <button type="submit" className="btn btn-sm btn-dark">Save</button>
+        </form>
+      )}
       <div className="stats stats-3">
         <div className="stat"><div className="stat-label">Agents</div><div className="stat-figure">{me.totals.agents}</div></div>
-        <div className="stat stat-key"><div className="stat-label">Refilled today</div><div className="stat-figure">{usd(me.totals.spentTodayUsdc)}</div><div className="stat-note">of {usd(me.user.dailyLimitUsdc)} daily limit</div></div>
+        <div className="stat stat-key"><div className="stat-label">Refilled today</div><div className="stat-figure">{usd(me.totals.spentTodayUsdc)}</div><div className="stat-note">
+          of {usd(me.user.dailyLimitUsdc)} daily limit{' '}
+          <button type="button" className="btn btn-sm btn-link p-0 align-baseline" onClick={() => { setLimitInput(unitsToUsdInput(me.user.dailyLimitUsdc)); setEditLimit((v) => !v); }}>
+            {editLimit ? 'Cancel' : 'Change'}
+          </button>
+        </div></div>
         <div className="stat"><div className="stat-label">Account</div><div className="stat-figure is-mono">{short(me.user.address)}</div><div className="stat-note">{me.user.stopped ? 'Stopped' : 'Running'}</div></div>
       </div>
 
