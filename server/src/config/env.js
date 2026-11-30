@@ -52,6 +52,8 @@ export function loadConfig(env = process.env) {
     trustProxyHops: /^[0-3]$/.test(env.TRUST_PROXY_HOPS || '') ? Number(env.TRUST_PROXY_HOPS) : 1,
     // Holdtil Scout's public wallet address, shown on /proof (not a secret).
     scoutAddress: env.SCOUT_ADDRESS || '',
+    // Owner's own demo agents shown on /proof (comma-separated wallet addresses). Public on-chain facts only.
+    demoAgentAddresses: (env.DEMO_AGENT_ADDRESSES || '').split(',').map((x) => x.trim()).filter(Boolean),
     // Refill executor: 'dry' (default; simulates, sends nothing) unless the owner sets EXECUTOR_MODE=live.
     executorMode: env.EXECUTOR_MODE === 'live' ? 'live' : 'dry',
     // Who gets real refills in live mode: LIVE_USER_ADDRESSES=* means every user (rollout step 5, each under

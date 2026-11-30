@@ -50,6 +50,24 @@ describe('GET /v1/proof (public)', () => {
     expect(JSON.stringify(res.body)).not.toContain(owner.address.toLowerCase());
   });
 
+  it("lists the owner's demo agents with their refills, first-registered wallet only", async () => {
+    const owner = await signIn(app, newUser());
+    const demoWallet = newUser().address;
+    const demoApp = createApp({ db: env.db, config: { ...config, scoutAddress: scout, demoAgentAddresses: [demoWallet, 'not-an-address', scout] }, chain });
+    const mine = (await owner.post('/v1/agents').send({ name: 'Demo agent', walletAddress: demoWallet })).body.agent;
+    const TX = `0x${'e'.repeat(64)}`;
+    await env.db.collection(REFILLS).insertOne({ refillId: 'd1', agentId: mine.id, state: 'confirmed', usdcOut: '478788', txHash: TX, createdAt: new Date(), history: [] });
+    const intruder = await signIn(demoApp, newUser());
+    const fake = (await intruder.post('/v1/agents').send({ name: 'Fake demo', walletAddress: demoWallet })).body.agent;
+    await env.db.collection(REFILLS).insertOne({ refillId: 'd2', agentId: fake.id, state: 'confirmed', usdcOut: '999', createdAt: new Date(), history: [] });
+    chain.state.balances.set(demoWallet, 2_700_000n);
+    const res = await request(demoApp).get('/v1/proof');
+    expect(res.body.demoAgents).toHaveLength(1);
+    expect(res.body.demoAgents[0]).toMatchObject({ name: 'Demo agent', address: demoWallet, usdcBalance: '2700000' });
+    expect(res.body.demoAgents[0].refills).toEqual([expect.objectContaining({ usdcOut: '478788', txHash: TX })]);
+    expect(res.body.demoAgents[0].refills[0].agentId).toBeUndefined();
+  });
+
   it('Checkpoint C #7: someone else adding Scout\'s address as their agent adds nothing to /proof', async () => {
     const before = (await request(app).get('/v1/proof')).body.refills.length;
     const intruder = await signIn(app, newUser());
