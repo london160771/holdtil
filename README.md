@@ -178,7 +178,7 @@ await paidFetch('https://example.com/paid-api');
 // Nothing else changes. Add account.address as an agent in Holdtil.
 ```
 
-**Rollout:** real refills run only for accounts on the server's live list (`LIVE_USER_ADDRESSES`). Every other account runs as a **dry run**: Holdtil checks the price, runs a test of the transaction, and logs "this is what I would have done" without sending anything. When the owner sets the list to `*`, every user is live under the limits they set, with a $25 site-wide cap per refill.
+**Rollout:** since 2026-11-30 real refills are **live for every user** (`LIVE_USER_ADDRESSES=*`), each under the limits they set, with a **$5 site-wide cap per refill** for the first weeks. (The server can still run an account as a **dry run**: Holdtil checks the price, runs a test of the transaction, and logs "this is what I would have done" without sending anything.)
 
 **You pay your own gas.** Each refill also sells a small fixed gas fee ($0.02 by default, never more than $0.05) of the same stock, in the same transaction, to Holdtil's fee wallet. It counts toward your limits and shows on the receipt. Holdtil never holds your money; the fee only pays back the gas the spender spent on your refill.
 
@@ -258,7 +258,7 @@ This is the core rule working for real: never sell your stock unless the price i
 | Crash after sending | The refill stays locked and is never sent again |
 | Token decimals onchain differ from config | Nothing is sold |
 | Chain or price unreadable | Nothing is sold (fail closed) |
-| Account not on the live list | Dry run only, nothing sent |
+| Account not on the live list (only if the owner narrows the list) | Dry run only, nothing sent |
 | Gas fee sale below its minimum, or no fee wallet set | Nothing sent |
 | A typo in the site-wide cap setting | The server refuses to start |
 
@@ -344,7 +344,7 @@ Repo map: `server/` is the API and executor, `client/` the web app, `scout/` our
 ## 14. Known limits
 
 - Six stocks. Their pools are small, so refills are small. The Bankr check and skill are NVDAc only for now.
-- Real refills are on for the owner's account only until the owner turns them on for everyone (`LIVE_USER_ADDRESSES=*`, after deploy). Until then other accounts run as dry runs.
+- Real refills are live for everyone since 2026-11-30, with a $5 site-wide cap per refill for the first weeks. Pools are small, so keep amounts small.
 - A very small refill still pays the fixed $0.02 gas fee, so keep the floor and target a few dollars apart.
 - At weekends and on market holidays the reference price is stale, so refills wait. Keep enough USDC float to cover a weekend.
 - Your budget is in stock, so its value moves with the stock price.

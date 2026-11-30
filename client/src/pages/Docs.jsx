@@ -161,11 +161,11 @@ const res = await paidFetch('https://example.com/paid-api');
         <dd>No. Your stock stays in your Base Account and the USDC goes to your agent&apos;s wallet. Holdtil only uses the permission you signed.</dd>
         <dt>Are refills real for everyone yet?</dt>
         <dd>
-          Not yet. During rollout, real refills run only for accounts on Holdtil&apos;s live list, at most $1 each. Other accounts run as a dry run: Holdtil
-          checks the price and tests the transaction, then logs what it would have done without sending anything.
+          Yes, real refills are live on Base mainnet under your own limits. During the first weeks, one refill can be at most $5. Holdtil never sells
+          unless the price is fresh, fair and within your limits; otherwise it waits.
         </dd>
         <dt>What does it cost?</dt>
-        <dd>Holdtil pays the network fee for refills. The swap has a small exchange fee, included in the price check.</dd>
+        <dd>You pay your own gas: each refill also sells a small fixed fee ($0.02) of the same stock, shown on the receipt and counted in your limits. The swap has a small exchange fee, included in the price check.</dd>
         <dt>Can I get everything out?</dt>
         <dd>Yes. Revoke the permission; your stock is already in your wallet, and the agent&apos;s USDC is in the agent&apos;s wallet.</dd>
       </dl>
