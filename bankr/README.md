@@ -4,7 +4,7 @@ A paid API ($0.01 USDC per call on Base) that answers one question before an age
 **is the Chainlink price fresh, and is the pool within 1% of it?** Same rule and code as Holdtil's refills (PRD FR-FPC-001).
 
 ```
-GET https://x402.bankr.bot/<wallet>/fair-price?stock=NVDAc&usdc=1
+GET https://x402.bankr.bot/<wallet>/fair-price?stock=NVDAc&usdc=1   (stock: NVDAc, AAPLc, TSLAc, METAc, GOOGLc or MSFTc)
 → { "verdict": "sell", "gapBps": 10, "sell": { "stockAmount": "0.00707554", "minUsdcOut": "0.999034" }, "reference": {...}, "pool": {...} }
 → { "verdict": "wait", "reason": "price_stale", "detail": "reference is 172800s old", ... }
 ```

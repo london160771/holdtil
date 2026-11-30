@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fairPriceCheck, parseInput, checkRecord, sendRecord } from '../x402/fair-price/check.js';
 import { fakeClient, NOW } from './fakeChain.js';
+import { STOCKS } from '../x402/fair-price/constants.js';
 
 describe('fair-price check (FR-FPC-001)', () => {
   it('fair price → sell, with stock amount and a min-out under the quote', async () => {
@@ -47,9 +48,16 @@ describe('fair-price check (FR-FPC-001)', () => {
     expect((await fairPriceCheck(fakeClient({ failQuote: true }), { usdc: '1' })).status).toBe(503);
   });
 
+  it.each(Object.keys(STOCKS))('%s → sell, using its own token, feed and pool', async (sym) => {
+    const { status, body } = await fairPriceCheck(fakeClient({ gapBps: 30n }), { stock: sym, usdc: '1.00' });
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ verdict: 'sell', stock: { symbol: sym, address: STOCKS[sym].address }, pool: { address: STOCKS[sym].pool.address } });
+    expect(body.reference.feed).toBe(STOCKS[sym].feed);
+  });
+
   it('bad input → 400 (not charged), before any chain read', async () => {
     const c = fakeClient();
-    for (const input of [{}, { usdc: 'abc' }, { usdc: '0.05' }, { usdc: '1000.01' }, { usdc: '1.1234567' }, { usdc: '-1' }, { stock: 'TSLAc', usdc: '1' }, { stock: '__proto__', usdc: '1' }]) {
+    for (const input of [{}, { usdc: 'abc' }, { usdc: '0.05' }, { usdc: '1000.01' }, { usdc: '1.1234567' }, { usdc: '-1' }, { stock: 'AMZNc', usdc: '1' }, { stock: '__proto__', usdc: '1' }]) {
       expect((await fairPriceCheck(c, input)).status).toBe(400);
     }
     expect(c.calls).toEqual([]);

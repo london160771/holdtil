@@ -11,7 +11,7 @@
 
 - **Active phase:** Phase 5 — polish + launch. Phase 4 is complete: Scout's first Holdtil refill confirmed 2026-11-27. Render (dry) + Vercel are live on https://holdtil.xyz (old holdtil.vercel.app redirects there, 308). Scout runs live hourly on GitHub Actions.
 - **Status:** Building. Deploy guide ready (P5-DEPLOY below). Checkpoint C (security review) next.
-- **Next step:** Live for everyone since 2026-11-30. Owner: Bankr deploy and skill test, application form (due Dec 5 EST), demo video, X posts. Claude: Checkpoint C follow-ups, submission docs.
+- **Next step:** Live for everyone since 2026-11-30. Owner: Bankr skill test, application form (due Dec 5 EST), demo video, X posts. Claude: Checkpoint C follow-ups, submission docs.
 - **Blocked by:** nothing for Claude. Owner steps above.
 
 **P5-LIVE-ALL — turn on real refills for every user, users pay their own gas (owner; after P5-DEPLOY incl. Part 0)**
@@ -344,3 +344,5 @@ Status: ⬜ to do · ✅ done
 | Vercel → project → Environment Variables | Only public `VITE_` values (API URL). Never secrets. | Public (ships to browsers) |
 
 Rules: prod keys never go into the cloud build environment. Dev spender wallet holds a few cents of ETH only. Env changes reach a running session only after it restarts or in a new session.
+- **2026-11-30 — Bankr fair-price check live (P5-BANKR done).** Owner deployed `fair-price` to Bankr x402 Cloud ($0.01 per call, endpoint `https://x402.bankr.bot/0xc9a2972529efc54c1dadce42a4736414497059be/fair-price`). The first paid call answered `sell` (gap 19 bps; $1 of NVDAc). It was not recorded at first; the owner re-set `CHECK_SECRET` (same value on Bankr and Render) and `HOLDTIL_CHECKS_URL`, and the next paid call (verdict `sell`, gap 29 bps) showed on /proof (`fairPrice.answered` 1). Payment: $0.01 USDC on Base, no tx hash recorded here. Env: names only, no new ones. Limits: Bankr discovery listing is Bankr's call (ask in the partner Telegram); P5-BANKR-SKILL still open (Bankr Club + $10 minimum, skill catalog PR).
+- **2026-11-30 — Bankr fair-price check now covers all six stocks.** `bankr/x402/fair-price/constants.js` gets AAPLc, TSLAc, METAc, GOOGLc, MSFTc (same token, feed and pool addresses as `server/src/config/addresses.js`; the sync test checks each). `bankr.x402.json` enum and tags, generated `index.ts` rebuilt, skill gets a `stock` setting and takes the token address from the check answer, README known-limit line updated. Tests: `npm run verify` pass (240 server, 11 scout, 36 bankr). Live read-only on Base mainnet: TSLAc `sell` (gap 5 bps), GOOGLc `sell` (17 bps), AAPLc/METAc/MSFTc `price_stale`. Tx hashes: none. Env: none. Not deployed: owner runs `bankr x402 deploy fair-price` again.

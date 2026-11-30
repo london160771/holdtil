@@ -31,8 +31,9 @@ describe('Holdtil skill for Bankr', () => {
     expect(statSync(join(dir, 'references/how-it-works.md')).size).toBeLessThan(100_000);
   });
 
-  it('names the real Base NVDAc token, not a lookalike', () => {
-    expect(skill).toContain(STOCKS.NVDAc.address);
+  it('takes the token from the check answer and names every supported stock', () => {
+    expect(skill).toContain('`stock.address`');
+    for (const sym of Object.keys(STOCKS)) expect(skill).toContain(sym);
   });
 
   it('uses the check’s fair floor and the same limits as the check', () => {

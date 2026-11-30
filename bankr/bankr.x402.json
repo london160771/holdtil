@@ -6,12 +6,12 @@
       "price": "0.01",
       "methods": ["GET", "POST"],
       "category": "data",
-      "tags": ["tokenized-stocks", "fair-price", "chainlink", "nvda", "base"],
+      "tags": ["tokenized-stocks", "fair-price", "chainlink", "nvda", "aapl", "tsla", "meta", "googl", "msft", "base"],
       "schema": {
         "input": {
           "type": "object",
           "properties": {
-            "stock": { "type": "string", "enum": ["NVDAc"], "description": "Coinbase tokenized stock on Base" },
+            "stock": { "type": "string", "enum": ["NVDAc", "AAPLc", "TSLAc", "METAc", "GOOGLc", "MSFTc"], "description": "Coinbase tokenized stock on Base" },
             "usdc": { "type": "string", "description": "USDC you want from the sale, e.g. \"1.50\" (0.10 to 1000)" }
           },
           "required": ["usdc"]
