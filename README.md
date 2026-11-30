@@ -343,7 +343,7 @@ Repo map: `server/` is the API and executor, `client/` the web app, `scout/` our
 
 ## 14. Known limits
 
-- Six stocks. Their pools are small, so refills are small. The Bankr check and skill are NVDAc only for now.
+- Six stocks. Their pools are small, so refills are small. The Bankr check covers all six; the Bankr skill defaults to NVDAc and takes a `stock` setting.
 - Real refills are live for everyone since 2026-11-30, with a $5 site-wide cap per refill for the first weeks. Pools are small, so keep amounts small.
 - A very small refill still pays the fixed $0.02 gas fee, so keep the floor and target a few dollars apart.
 - At weekends and on market holidays the reference price is stale, so refills wait. Keep enough USDC float to cover a weekend.

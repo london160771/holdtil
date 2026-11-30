@@ -4,11 +4,11 @@ Holdtil is an agent treasury tool on Base (https://github.com/london160771/holdt
 
 ## The paid check
 
-`GET <holdtil_check_url>?stock=NVDAc&usdc=1.50` (or POST JSON `{"stock":"NVDAc","usdc":"1.50"}`), $0.01 USDC on Base over x402, hosted on Bankr x402 Cloud.
+`GET <holdtil_check_url>?stock=NVDAc&usdc=1.50` (or POST JSON `{"stock":"NVDAc","usdc":"1.50"}`; `stock` is one of NVDAc, AAPLc, TSLAc, METAc, GOOGLc, MSFTc, default NVDAc), $0.01 USDC on Base over x402, hosted on Bankr x402 Cloud.
 
 It reads, on Base mainnet, at the latest block:
-- Chainlink "Coinbase NVDA" feed `0x04689a41629776563E6822F76f2e57D148d28513` (24/5, per-token value).
-- A live quote from the deep NVDAc/USDC Aerodrome Slipstream pool `0x853F5f1B92b16714Fe6CDA67CAad0856B83C7ab9`.
+- The stock's Chainlink "Coinbase <TICKER>" feed (24/5, per-token value). For NVDAc that is `0x04689a41629776563E6822F76f2e57D148d28513`. The answer lists the feed used.
+- A live quote from that stock's Aerodrome Slipstream pool against USDC (NVDAc: `0x853F5f1B92b16714Fe6CDA67CAad0856B83C7ab9`). The answer lists the pool used.
 
 Then:
 - Reference older than 1 hour, incomplete, or missing → `wait`, `price_stale`.
@@ -28,7 +28,7 @@ Then:
 }
 ```
 
-- `stockAmount`: NVDAc to sell for `forUsdc`, at the reference price plus 0.5% for fees.
+- `stockAmount`: the stock token to sell for `forUsdc`, at the reference price plus 0.5% for fees.
 - `fairFloorUsdc`: Chainlink value of `stockAmount` minus 1%. The least any route may pay, after its fees, and still count as fair. **Use this with Bankr's swap.**
 - `minUsdcOut`: stricter floor for the Aerodrome pool itself (Holdtil's own refills use it).
 
