@@ -1,8 +1,9 @@
 // Account routes (PRD §14): onboard, me, stop, resume.
 import { Router } from 'express';
 import { HoldtilError } from '../errors.js';
-import { requireUser } from '../auth/session.js';
-import { DEFAULTS } from '../config/limits.js';
+import { requireUser, requireOnboarded } from '../auth/session.js';
+import { DEFAULTS, HARD_CAPS } from '../config/limits.js';
+import { parseUnitsString } from '../services/money.js';
 import { spentToday } from '../core/limits.js';
 import { REFILLS } from '../db/refills.js';
 import { STOCKS, CHAIN_ID } from '../config/addresses.js';
@@ -52,6 +53,16 @@ export function meRoutes({ db, config }) {
       { $set: { notUsConfirmedAt: req.user.notUsConfirmedAt ?? now, termsAcceptedAt: req.user.termsAcceptedAt ?? now, dailyLimitUsdc: req.user.dailyLimitUsdc ?? DEFAULTS.userDailyLimitUsdc.toString() } },
       { returnDocument: 'after' },
     );
+    res.json({ user: publicUser(user) });
+  });
+
+  // The user sets their own account-wide daily limit (all agents together), from above 0 up to the hard cap.
+  // Lowering or raising takes effect on the next tick; the check in core/limits.js reads it fresh every time.
+  r.patch('/', requireOnboarded, async (req, res) => {
+    const body = req.body ?? {};
+    for (const k of Object.keys(body)) if (k !== 'dailyLimitUsdc') throw new HoldtilError('invalid_input', `unknown field ${k}`, { status: 400 });
+    const limit = parseUnitsString(body.dailyLimitUsdc, 'dailyLimitUsdc', { min: 1n, max: HARD_CAPS.userDailyLimitUsdc });
+    const user = await db.collection('users').findOneAndUpdate({ _id: req.user._id }, { $set: { dailyLimitUsdc: limit.toString() } }, { returnDocument: 'after' });
     res.json({ user: publicUser(user) });
   });
 

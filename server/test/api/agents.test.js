@@ -108,3 +108,25 @@ describe('agents (FR-AGT-001)', () => {
     expect((await b.get('/v1/agents/not-an-id')).status).toBe(404);
   });
 });
+
+describe('account daily limit (user-set, up to the hard cap)', () => {
+  it('lets the user change it and rejects zero, junk, unknown fields and anything above the hard cap', async () => {
+    const a = await signIn(app, newUser());
+    const ok = await a.patch('/v1/me').send({ dailyLimitUsdc: '25000000' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.user.dailyLimitUsdc).toBe('25000000');
+    expect((await a.get('/v1/me')).body.user.dailyLimitUsdc).toBe('25000000');
+    for (const bad of ['0', '100000001', '2.5', -5, undefined]) {
+      const r = await a.patch('/v1/me').send({ dailyLimitUsdc: bad });
+      expect(r.status).toBe(400);
+    }
+    expect((await a.patch('/v1/me').send({ dailyLimitUsdc: '1000000', stoppedAt: null })).status).toBe(400);
+    expect((await a.patch('/v1/me').send({ dailyLimitUsdc: '100000000' })).status).toBe(200); // exactly the hard cap
+    expect((await a.get('/v1/me')).body.user.dailyLimitUsdc).toBe('100000000');
+  });
+
+  it('needs sign-in and onboarding', async () => {
+    const a = await signIn(app, newUser(), { onboard: false });
+    expect((await a.patch('/v1/me').send({ dailyLimitUsdc: '1000000' })).status).toBe(403);
+  });
+});

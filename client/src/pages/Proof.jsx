@@ -23,7 +23,7 @@ export default function Proof() {
 
   if (error) return <div className="alert alert-danger">Could not load proof: {error}</div>;
   if (!data) return <p className="text-secondary">Loading…</p>;
-  const { scout, totals, payments, refills, fairPrice, checks = [], market, earned } = data;
+  const { scout, totals, payments, refills, demoAgents = [], fairPrice, checks = [], market, earned } = data;
 
   return (
     <div>
@@ -65,6 +65,33 @@ export default function Proof() {
             <TapeRow key={`${r.createdAt}-${i}`} r={r} />
           ))}
         </Tape>
+      )}
+
+      {demoAgents.length > 0 && (
+        <>
+          <div className="block-head"><h2 className="block-title">Demo agents (owner&apos;s own)</h2></div>
+          <p className="stat-note">Real agents run by the Holdtil team, with real refills on Base mainnet. Every row links to its transaction.</p>
+          {demoAgents.map((d) => (
+            <div key={d.address} className="mb-3">
+              <p className="mb-2">
+                <strong>{d.name}</strong>{' '}
+                <a href={`https://basescan.org/address/${d.address}`} target="_blank" rel="noreferrer" className="text-decoration-none">
+                  {short(d.address)} <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+                </a>{' '}
+                · USDC now {d.usdcBalance === 'unavailable' ? 'unavailable' : usd(d.usdcBalance)}
+              </p>
+              {d.refills.length === 0 ? (
+                <p className="empty">No refills yet.</p>
+              ) : (
+                <Tape>
+                  {d.refills.map((r, i) => (
+                    <TapeRow key={`${r.createdAt}-${i}`} r={r} />
+                  ))}
+                </Tape>
+              )}
+            </div>
+          ))}
+        </>
       )}
 
       <div className="block-head"><h2 className="block-title">Fair-price checks sold on Bankr</h2></div>

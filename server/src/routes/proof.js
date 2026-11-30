@@ -67,6 +67,34 @@ export function proofRoutes({ db, config, chain }) {
         usdcBalance = 'unavailable';
       }
     }
+    // Demo agents: the owner's own agents (DEMO_AGENT_ADDRESSES). Same rule as Scout: only the FIRST agent registered
+    // for a wallet counts, so nobody can add rows by registering someone else's address. No user ids, no other users' data.
+    const demoAgents = [];
+    for (const raw of config.demoAgentAddresses ?? []) {
+      if (!isAddress(raw, { strict: false })) continue;
+      const addr = getAddress(raw);
+      if (addr === scout || demoAgents.some((d) => d.address === addr)) continue;
+      const first = await db.collection('agents').find({ walletAddress: { $regex: `^${addr}$`, $options: 'i' } }).sort({ createdAt: 1, _id: 1 }).limit(1).project({ _id: 1, name: 1 }).toArray();
+      if (!first[0]) continue;
+      const list = await db.collection(REFILLS).find({ agentId: String(first[0]._id) }).sort({ createdAt: -1 }).limit(10).toArray();
+      let bal;
+      try {
+        bal = (await chain.readUsdcBalance(addr)).toString();
+      } catch {
+        bal = 'unavailable';
+      }
+      demoAgents.push({
+        name: first[0].name,
+        address: addr,
+        usdcBalance: bal,
+        refills: list.map((x) => {
+          const p = publicRefill(x);
+          delete p.agentId;
+          delete p.refillId;
+          return p;
+        }),
+      });
+    }
     // Fair-price checks answered on Bankr (FR-FPC-001). Payments settle at Bankr after the answer, so we link the
     // payout wallet on BaseScan instead of claiming a tx per check.
     const checkDocs = await db.collection('fairPriceChecks').find({}).sort({ createdAt: -1 }).limit(LIMIT).toArray();
@@ -101,6 +129,7 @@ export function proofRoutes({ db, config, chain }) {
       },
       payments,
       refills,
+      demoAgents,
       fairPrice,
       checks,
     });

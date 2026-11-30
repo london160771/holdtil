@@ -14,7 +14,7 @@ If the price isn't right, it waits.
 
 Your agent gets the liquidity it needs. Your capital gets the chance to keep working.
 
-[Live app](#) (link after deploy) · [Docs](client/src/pages/Docs.jsx) (`/docs`) · [Live proof](#) (`/proof`) · Demo video (soon)
+[Live app](https://holdtil.xyz) · [Docs](https://holdtil.xyz/docs) · [Live proof](https://holdtil.xyz/proof) · [First prod refill on BaseScan](https://basescan.org/tx/0xbee60353ef13eb9715d208f052f1491c2441e3a4f0976d4a596f5a2f42a6a2ac) · Demo video (soon)
 
 > **Not for US persons. Not financial advice. Stocks can go down.** Holdtil never holds your funds or your keys.
 
@@ -100,7 +100,7 @@ There is also a site-wide safety cap of **$25** per refill, whatever limits you 
 - **Earned while waiting.** The dashboard shows what your budget earned (or lost) by staying in stock instead of sitting in cash, from stored refills and live Chainlink prices.
 - **Spending log.** Money in (refills) and money out (x402 payments) in one list, each with a BaseScan link.
 - **You pay your own gas.** Each refill sells a small fixed fee ($0.02 by default, never more than $0.05) in the same transaction, to pay back the spender's gas. It counts toward your limits and shows on the receipt. The spender holds only a little ETH, never user money.
-- **Live public proof.** `/proof` shows our own agent, Holdtil Scout, paying for real data and getting refilled on Base mainnet.
+- **Live public proof.** [`/proof`](https://holdtil.xyz/proof) shows our own agents on Base mainnet: Holdtil Scout paying for real data, and the owner's demo agents getting refilled. Example, 2026-11-30: a real refill through the prod spender sold 0.00334006 NVDAc from the owner's Base Account, paid **0.478788 USDC** to the Test Agent and **0.020058 USDC** gas fee to the fee wallet ([tx](https://basescan.org/tx/0xbee60353ef13eb9715d208f052f1491c2441e3a4f0976d4a596f5a2f42a6a2ac)).
 
 **For other agents and builders**
 - **Fair-price check, sold over x402 on Bankr.** Any agent can pay $0.01 to ask Holdtil's question before it sells stock: "is the price fresh and fair, and how much should I sell?" It answers `sell` (with amounts and a fair floor) or `wait` (with the reason). Same rule and code as Holdtil's own refills. Hosted on Bankr x402 Cloud (`bankr/x402/fair-price/`).
@@ -189,7 +189,7 @@ await paidFetch('https://example.com/paid-api');
 - **Each person's stock stays in their own wallet.** Holdtil has one spender, but it can only pull from you up to the permission you signed, and only to refill one of your own agents.
 - **Your daily cap covers all your agents together.** Two agents can't add up to more than your account limit.
 - **Sessions** use a random token in an `httpOnly`, `sameSite` cookie (`secure` in production). The server only stores a SHA-256 hash of the token.
-- **The public `/proof` page** shows only Holdtil Scout's own activity, never other users' data.
+- **The public `/proof` page** shows only the owner's own agents (Holdtil Scout and the demo agents listed in `DEMO_AGENT_ADDRESSES`), never other users' data. Only the first agent registered for a wallet counts, so nobody can add rows by registering someone else's address.
 
 ## 9. Security: what Holdtil can and cannot do
 
