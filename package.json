@@ -28,7 +28,8 @@
     "spender": "npm run spender -w server --",
     "spender:prod": "npm run spender:prod -w server --",
     "scout:sweep": "npm run sweep -w scout --",
-    "bankr:sync": "npm run sync -w bankr"
+    "bankr:sync": "npm run sync -w bankr",
+    "bankr:bundle": "npm run bundle -w bankr"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

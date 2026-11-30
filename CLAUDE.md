@@ -127,7 +127,7 @@ All in **PRD §11** (INV-1 to INV-7, state machine, error codes). Every one hold
 - CDP SDK reads `CDP_API_KEY_ID`, `CDP_API_KEY_SECRET`, `CDP_WALLET_SECRET` from env. "Project has no secret" = no Wallet Secret registered in that CDP project.
 - ESLint 10 flat config tracks JSX usage itself; no React plugin needed.
 - Builder Codes (ERC-8021) go on refill user ops through CDP `sendUserOperation({ dataSuffix })`, built with `ox/erc8021`. x402 payments can't carry one: the facilitator submits them.
-- Bankr x402 Cloud: settles the payment only when the handler answers < 400 (so bad input = 400, chain trouble = 503); verified payer in `x-402-payer`; imports outside the service folder are rejected, so `bankr/x402/fair-price/lib` holds exact copies of `server/src/core` (`npm run bankr:sync`). The owner deploys it with `bankr x402 deploy`.
+- Bankr x402 Cloud: settles the payment only when the handler answers < 400 (so bad input = 400, chain trouble = 503); verified payer in `x-402-payer`; `bankr x402 deploy` uploads ONLY `x402/<name>/index.ts` (+ package.json deps; read from @bankr/cli 0.3.49), so sibling imports fail with "didn't build". `x402/fair-price/index.ts` is therefore a GENERATED single file (`npm run bankr:bundle`, from `handler.ts`, `check.js`, `constants.js`, `lib/` = exact copies of `server/src/core` via `npm run bankr:sync`); a test fails if it is stale. The owner deploys it with `bankr x402 deploy`.
 
 ## 10. Workflow — continuous phases, stop only when needed
 

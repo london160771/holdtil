@@ -12,6 +12,7 @@ GET https://x402.bankr.bot/<wallet>/fair-price?stock=NVDAc&usdc=1
 - Read-only. It never trades, holds or moves funds.
 - Bad input answers 400 and chain trouble 503, so the caller isn't charged.
 - `lib/` holds exact copies of `server/src/core` (`npm run bankr:sync`); `test/sync.test.js` fails if they drift.
+- **Bankr uploads only `index.ts`** (+ package.json deps). So `x402/fair-price/index.ts` is a generated single file: edit `handler.ts`, `check.js`, `constants.js` or `lib/`, then run `npm run bankr:bundle`. `test/bundle.test.js` fails if it is stale.
 - Deploy (owner only): see PROJECT_STATE §1 "P5-BANKR".
 
 ## Holdtil skill for Bankr agents

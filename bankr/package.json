@@ -7,7 +7,8 @@
   "scripts": {
     "test": "vitest run",
     "sync": "node scripts/sync.js",
-    "test:live": "vitest run --config vitest.live.config.js"
+    "test:live": "vitest run --config vitest.live.config.js",
+    "bundle": "node scripts/bundle.js"
   },
   "dependencies": {
     "viem": "^2.58.6"
