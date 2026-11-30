@@ -103,20 +103,41 @@ There is also a site-wide safety cap of **$5** per refill for the first weeks, w
 - **Live public proof.** [`/proof`](https://holdtil.xyz/proof) shows our own agents on Base mainnet: Holdtil Scout paying for real data, and the owner's demo agents getting refilled. Example, 2026-11-30: a real refill through the prod spender sold 0.00334006 NVDAc from the owner's Base Account, paid **0.478788 USDC** to the Test Agent and **0.020058 USDC** gas fee to the fee wallet ([tx](https://basescan.org/tx/0xbee60353ef13eb9715d208f052f1491c2441e3a4f0976d4a596f5a2f42a6a2ac)).
 
 **For other agents and builders**
-- **Fair-price check, sold over x402 on Bankr.** Any agent can pay $0.01 to ask Holdtil's question before it sells stock: "is the price fresh and fair, and how much should I sell?" It answers `sell` (with amounts and a fair floor) or `wait` (with the reason). Same rule and code as Holdtil's own refills. Hosted on Bankr x402 Cloud (`bankr/x402/fair-price/`).
-- **Holdtil skill for Bankr agents.** A Bankr agent can keep its budget in NVDAc and top up its USDC on demand ("holdtil refill"): it pays the fair-price check, then sells with Bankr's own swap only at or above the fair floor (`bankr/skills/holdtil/`).
+- **Fair-price check, sold over x402 on Bankr. Live.** Any agent can pay $0.01 to ask Holdtil's question before it sells stock: "is the price fresh and fair, and how much should I sell?" It answers `sell` (with amounts and a fair floor) or `wait` (with the reason). Same rule and code as Holdtil's own refills. It covers all six stocks (NVDAc, AAPLc, TSLAc, METAc, GOOGLc, MSFTc). Hosted on Bankr x402 Cloud (`bankr/x402/fair-price/`): `https://x402.bankr.bot/0xc9a2972529efc54c1dadce42a4736414497059be/fair-price`.
+- **Holdtil skill for Bankr agents.** A Bankr agent can keep its budget in a tokenized stock (NVDAc by default) and top up its USDC on demand ("holdtil refill"): it pays the fair-price check, then sells with Bankr's own swap only at or above the fair floor (`bankr/skills/holdtil/`). Built and format-tested; not yet run in a live Bankr wallet.
 - **Base Builder Codes.** Every refill carries Holdtil's Base Builder Code (ERC-8021), so Base credits the onchain activity to Holdtil.
 
 ### Holdtil for Bankr agents
 
 Bankr agents trade from their own Bankr wallet, so Holdtil's spender can't refill them. Instead, Holdtil sells them the one thing that's hard to get right: the decision.
 
+**The problem.** An agent that keeps its budget in tokenized stock has to sell some of it when its USDC runs low. Doing that blindly goes wrong in ways the agent can't see:
+- Tokenized stocks trade 24/7 on Base, but the real market doesn't. At night, at weekends and on US holidays the onchain price can drift away from the real one, and the reference price goes stale.
+- The pools that hold these tokens are small, so a sale can land at a bad price.
+- An agent has no cheap, trusted source for "is this price fair right now?", and setting a swap's minimum output by guesswork either blocks good sales or allows bad ones.
+
+**What Holdtil gives a Bankr agent.**
+1. It checks for a fresh Chainlink reference and a pool quote within 1% of it, with the same code Holdtil uses for its own refills.
+2. It answers `wait` with a plain reason when something is off, so the agent doesn't sell at a bad moment.
+3. On `sell` it returns the exact stock amount for the USDC needed, plus a **fair floor**: the least USDC the sale may return on any route. The skill turns that into the swap's slippage, so Bankr's swap can't fill below it.
+4. It costs $0.01 per call over x402. There is no sign-up, no API key and no SDK, and Holdtil never holds the Bankr wallet's funds or keys.
+
+**The loop.**
 1. The Bankr agent's USDC drops below its floor.
 2. It calls Holdtil's fair-price check on Bankr x402 Cloud and pays $0.01 in USDC.
 3. If the answer is `wait` (market closed, price off), it does nothing.
 4. If the answer is `sell`, it quotes Bankr's swap, and swaps only if the quote is at or above Holdtil's fair floor.
 
-Status: the code and tests are done; the owner deploys the check to Bankr and tests the skill in a real Bankr wallet next.
+**What we built and did with Bankr**
+- The paid fair-price check (`bankr/x402/fair-price/`), covering all six stocks. Bankr uploads only one file, so `index.ts` is generated from the source files (`npm run bankr:bundle`) and a test fails if it is stale.
+- The Holdtil skill (`bankr/skills/holdtil/`): `SKILL.md`, `catalog.json` and a how-it-works reference, in Bankr's skill format. It takes a `stock` setting (default NVDAc), sizes the refill, asks Holdtil, quotes Bankr's swap, and sells only at or above the fair floor.
+- Deployed to Bankr x402 Cloud on 2026-11-30 at `https://x402.bankr.bot/0xc9a2972529efc54c1dadce42a4736414497059be/fair-price`.
+- Real paid calls on Base mainnet ($0.01 USDC each): NVDAc (answered `sell`, recorded on [`/proof`](https://holdtil.xyz/proof)) and TSLAc (answered `sell`).
+- Each answered check is sent to Holdtil's server and shown on `/proof` ("Fair-price checks sold on Bankr").
+
+Status: the check is live and has answered real paid calls. The skill is built and tested for format, but has not run in a live Bankr wallet yet. Asking Bankr to list the endpoint for discovery is next.
+
+Try it: `bankr x402 call "https://x402.bankr.bot/0xc9a2972529efc54c1dadce42a4736414497059be/fair-price?stock=TSLAc&usdc=1" --max-payment 0.02`
 
 ## 5. First time here? A guide for new users
 
