@@ -6,7 +6,7 @@ Stated plainly. The UI banner always shows **`REAL · BASE MAINNET`**. There is 
 |---|---|---|
 | Sign in with Base | Real code, Base mainnet; tested with throwaway keys and smart-wallet signatures; and with the owner's real Base Account (2026-11-25) | API + fork tests; owner check |
 | Spend Permissions | Signing + live status read from chain built; signed by the owner's real Base Account (2026-11-25). Nothing is spent until Phase 3 | API + fork tests; owner check |
-| Refills (stock → USDC → agent wallet) | Real, Base mainnet. Live for the owner's account only ($1 cap, rollout step 4); everyone else dry run | [first refill](https://basescan.org/tx/0x576245f2149007aeafc3fdc32efd2982d6fd24ae1cca4e4e72b470d75aa58655) |
+| Refills (stock → USDC → agent wallet) | Real, Base mainnet. Live for every user since 2026-11-30 (rollout step 5), each under their own limits, $5 site-wide cap per refill, $0.02 user-paid gas fee. First prod-spender refill: [tx](https://basescan.org/tx/0xbee60353ef13eb9715d208f052f1491c2441e3a4f0976d4a596f5a2f42a6a2ac) | [first refill](https://basescan.org/tx/0x576245f2149007aeafc3fdc32efd2982d6fd24ae1cca4e4e72b470d75aa58655) |
 | More stocks (AAPLc, TSLAc, METAc, GOOGLc, MSFTc) | Real code path. A $1 refill for each simulated on Base mainnet state with the real spender (`eth_simulateV1`). No real refill from these stocks yet: the first one needs the owner's approval | `test/fork/multistock.fork.test.js` |
 | Market-hours notice, earned while waiting, spending log | Real: computed from the DB and fresh chain reads (Chainlink price, stock balance). Market hours are a display rule (NYSE calendar); the price guard still decides every sale | API + unit tests |
 | Base Builder Code on refills | Real code path, tested (unit + fork simulation). Off until the owner sets `BUILDER_CODE`; first tagged refill pending owner approval | tests; base.dev check after the first tagged refill |
@@ -20,6 +20,6 @@ Stated plainly. The UI banner always shows **`REAL · BASE MAINNET`**. There is 
 
 **Fallbacks:** none. If a value can't be read, the UI shows "unavailable".
 
-**Not live yet:** `/proof` runs locally until the owner deploys (Phase 5). Refills are live only for the owner's account until the owner sets `LIVE_USER_ADDRESSES=*` (guide P5-LIVE-ALL); then every user is live under their own limits, with a $25 site-wide cap per refill and a $0.02 user-paid gas fee per refill. This file is updated as each part goes live.
+**Live:** the app runs at https://holdtil.xyz (Render API, Vercel client). `/proof` is public. Refills are live for every user since 2026-11-30 under their own limits, with a $5 site-wide cap per refill and a $0.02 user-paid gas fee per refill. This file is updated as each part goes live.
 
 This file, the UI banner, PRD §17 and the code agree. An honest "not yet" beats a fake green badge.

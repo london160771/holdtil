@@ -81,14 +81,14 @@ There are two balances, in two different wallets:
 4. If both are fine, it takes a small amount of stock from your Base Account (through your Spend Permission), swaps it to USDC with a guaranteed minimum, and sends the USDC to the agent. In the same **one transaction** it also sells $0.02 of stock to pay back the gas (you pay your own gas; Holdtil sponsors nothing). The agent is back to about **$2.97**, because one refill, fee included, is capped at $2.
 5. If the price is old (for example at night, at the weekend or on a US holiday) or off by more than 1%, it **waits** and tries again on the next check.
 
-There is also a site-wide safety cap of **$25** per refill, whatever limits you set.
+There is also a site-wide safety cap of **$5** per refill for the first weeks, whatever limits you set.
 
 ## 4. Features
 
 **For you, the owner**
 - **Fair-price guard.** Every sale needs a fresh Chainlink reference price (less than 1 hour old, from the 24/5 feed, so weekends always wait). The exchange quote must be within 1% of it, and the swap has a minimum USDC out that is never below reference − 1%.
 - **Six stocks.** NVDAc, AAPLc, TSLAc, METAc, GOOGLc and MSFTc (Coinbase tokenized stocks). Each agent pays from the one you pick, each with its own Chainlink feed and Aerodrome pool.
-- **Limits you set.** Floor, target, max per refill and a daily limit per agent, plus a daily limit for your whole account. Hard caps stop anyone from setting them too high, and a $25 site-wide cap applies to every refill.
+- **Limits you set.** Floor, target, max per refill and a daily limit per agent, plus a daily limit for your whole account. Hard caps stop anyone from setting them too high, and a $5 site-wide cap applies to every refill.
 - **Spend Permission, not custody.** You sign a daily allowance in your own Base Account, for example "Holdtil may use up to 0.01 NVDAc per day". You can revoke it any time, from the dashboard or from your wallet.
 - **One destination.** USDC only ever goes to the agent wallet you registered. That address can't be changed later, and the transaction builder refuses any other recipient.
 - **One refill at a time.** The database allows only one refill in flight per agent, so two checks at the same moment can never pay twice.
@@ -178,7 +178,7 @@ await paidFetch('https://example.com/paid-api');
 // Nothing else changes. Add account.address as an agent in Holdtil.
 ```
 
-**Rollout:** real refills run only for accounts on the server's live list (`LIVE_USER_ADDRESSES`). Every other account runs as a **dry run**: Holdtil checks the price, runs a test of the transaction, and logs "this is what I would have done" without sending anything. When the owner sets the list to `*`, every user is live under the limits they set, with a $25 site-wide cap per refill.
+**Rollout:** since 2026-11-30 real refills are **live for every user** (`LIVE_USER_ADDRESSES=*`), each under the limits they set, with a **$5 site-wide cap per refill** for the first weeks. (The server can still run an account as a **dry run**: Holdtil checks the price, runs a test of the transaction, and logs "this is what I would have done" without sending anything.)
 
 **You pay your own gas.** Each refill also sells a small fixed gas fee ($0.02 by default, never more than $0.05) of the same stock, in the same transaction, to Holdtil's fee wallet. It counts toward your limits and shows on the receipt. Holdtil never holds your money; the fee only pays back the gas the spender spent on your refill.
 
@@ -258,7 +258,7 @@ This is the core rule working for real: never sell your stock unless the price i
 | Crash after sending | The refill stays locked and is never sent again |
 | Token decimals onchain differ from config | Nothing is sold |
 | Chain or price unreadable | Nothing is sold (fail closed) |
-| Account not on the live list | Dry run only, nothing sent |
+| Account not on the live list (only if the owner narrows the list) | Dry run only, nothing sent |
 | Gas fee sale below its minimum, or no fee wallet set | Nothing sent |
 | A typo in the site-wide cap setting | The server refuses to start |
 
@@ -344,7 +344,7 @@ Repo map: `server/` is the API and executor, `client/` the web app, `scout/` our
 ## 14. Known limits
 
 - Six stocks. Their pools are small, so refills are small. The Bankr check and skill are NVDAc only for now.
-- Real refills are on for the owner's account only until the owner turns them on for everyone (`LIVE_USER_ADDRESSES=*`, after deploy). Until then other accounts run as dry runs.
+- Real refills are live for everyone since 2026-11-30, with a $5 site-wide cap per refill for the first weeks. Pools are small, so keep amounts small.
 - A very small refill still pays the fixed $0.02 gas fee, so keep the floor and target a few dollars apart.
 - At weekends and on market holidays the reference price is stale, so refills wait. Keep enough USDC float to cover a weekend.
 - Your budget is in stock, so its value moves with the stock price.
