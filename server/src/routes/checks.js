@@ -3,6 +3,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import { HoldtilError } from '../errors.js';
+import { STOCKS } from '../config/addresses.js';
 
 const digest = (s) => createHash('sha256').update(String(s)).digest();
 const ADDR = /^0x[0-9a-f]{40}$/;
@@ -15,7 +16,7 @@ export function parseCheck(b) {
   if (!b || typeof b !== 'object') throw bad('body must be an object');
   if (typeof b.checkId !== 'string' || !/^[0-9a-f-]{36}$/.test(b.checkId)) throw bad('checkId');
   if (b.payer !== null && !(typeof b.payer === 'string' && ADDR.test(b.payer))) throw bad('payer');
-  if (b.stock !== 'NVDAc') throw bad('stock');
+  if (typeof b.stock !== 'string' || !Object.hasOwn(STOCKS, b.stock)) throw bad('stock');
   if (typeof b.forUsdc !== 'string' || !USD.test(b.forUsdc)) throw bad('forUsdc');
   if (b.verdict !== 'sell' && b.verdict !== 'wait') throw bad('verdict');
   if (b.verdict === 'sell' ? b.reason !== null : !REASONS.has(b.reason)) throw bad('reason');
