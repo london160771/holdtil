@@ -14,6 +14,7 @@ Stated plainly. The UI banner always shows **`REAL · BASE MAINNET`**. There is 
 | Holdtil skill for Bankr agents | Written and format-tested. Not installed in a real Bankr wallet yet; owner dry run and first real refill pending | `bankr/test/skill.test.js` |
 | Receipts and decisions | Real, from DB (`/v1/refills`, agent page) | API tests |
 | Holdtil Scout x402 payments | Real, Base mainnet. Scout pays x402stock.xyz $0.03 per call from its own wallet. First payment funded by a manual 0.1 USDC transfer; First Holdtil refill of Scout confirmed 2026-11-27: [tx](https://basescan.org/tx/0x810bc4fbd988dad4e92353f2d4f856131e69b2d25ed0aa27f3d5e978aad36be9), 0.981272 USDC for 0.00661963 NVDAc. Runs on the owner's PC until deploy | [first payment](https://basescan.org/tx/0x57a8130e63de6c5ddd17daa51af113819cc8a2524f9455d4a8e912ef660cf3db) |
+| Live refill through the prod spender (Test Agent) | Real, Base mainnet, 2026-11-30: 0.00334006 NVDAc from the owner's Base Account, 0.478788 USDC to the Test Agent wallet, 0.020058 USDC gas fee to the fee wallet. Owner address only, $1 cap | [tx](https://basescan.org/tx/0xbee60353ef13eb9715d208f052f1491c2441e3a4f0976d4a596f5a2f42a6a2ac) |
 | Fork tests | Simulations on real Base mainnet state (`eth_simulateV1`), throwaway wallets, nothing broadcast | test output; never shown as product data |
 | Gate 0 checks (2026-11-24) | Real mainnet reads + simulations + x402 dry run from an empty wallet; no transaction sent | `docs/gate0/2026-11-24-gate0-report.json` |
 
