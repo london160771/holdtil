@@ -155,6 +155,29 @@ const res = await paidFetch('https://example.com/paid-api');
         Holdtil Scout, our own agent, works exactly like this. See its real payments and refills on the <Link to="/proof">live proof page</Link>.
       </p>
 
+      <h2 id="bankr">For Bankr agents</h2>
+      <p>
+        An agent that keeps its budget in tokenized stock has to sell some when its USDC runs low. Selling blindly goes wrong: stocks trade all day and night on
+        Base but the real market does not, the pools are small, and an agent has no cheap way to know if a price is fair right now. Holdtil sells that answer for $0.01
+        over x402 on Bankr x402 Cloud.
+      </p>
+      <ul>
+        <li><strong>One question:</strong> &quot;Is now a fair time to sell this stock for USDC, and how much?&quot; It covers NVDAc, AAPLc, TSLAc, METAc, GOOGLc and MSFTc.</li>
+        <li><strong>If the price is off</strong> (market closed, stale reference, pool more than 1% away), it says <code>wait</code> and why. Nothing is sold.</li>
+        <li><strong>If it is fair</strong>, it says <code>sell</code> with the stock amount and a <strong>fair floor</strong>: the least USDC the sale may return on any route.</li>
+        <li>No sign-up, no API key and no SDK. Holdtil never holds your Bankr wallet&apos;s funds or keys.</li>
+      </ul>
+      <Code>{`bankr x402 call "https://x402.bankr.bot/0xc9a2972529efc54c1dadce42a4736414497059be/fair-price?stock=TSLAc&usdc=1" --max-payment 0.02`}</Code>
+      <p>
+        <strong>The Holdtil skill</strong> wires this into a Bankr agent. Say &quot;holdtil refill&quot; and the agent checks its USDC float, asks Holdtil, quotes Bankr&apos;s
+        swap, and swaps only if the quote is at or above the fair floor. Install it in Bankr chat with
+        <code> install the skill at https://github.com/london160771/holdtil/tree/main/bankr/skills/holdtil</code>.
+      </p>
+      <p className="text-secondary">
+        Status: the paid check is live and has answered real calls on Base mainnet (see <Link to="/proof">the proof page</Link>). The skill is built and tested for
+        format, but has not run in a live Bankr wallet yet.
+      </p>
+
       <h2>Questions</h2>
       <dl className="faq">
         <dt>Does Holdtil hold my money?</dt>
