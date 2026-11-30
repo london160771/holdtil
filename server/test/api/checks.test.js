@@ -42,7 +42,7 @@ describe('POST /internal/checks (FR-FPC-001)', () => {
   });
 
   it('refuses malformed records', async () => {
-    for (const bad of [rec({ verdict: 'buy' }), rec({ stock: 'TSLAc' }), rec({ payer: 'x' }), rec({ verdict: 'sell', reason: 'price_stale' }), rec({ reason: 'whatever' }), rec({ checkId: '1' }), rec({ block: -1 }), rec({ forUsdc: '1e9' }), rec({ checkedAt: 'no' })]) {
+    for (const bad of [rec({ verdict: 'buy' }), rec({ stock: 'AMZNc' }), rec({ stock: '__proto__' }), rec({ payer: 'x' }), rec({ verdict: 'sell', reason: 'price_stale' }), rec({ reason: 'whatever' }), rec({ checkId: '1' }), rec({ block: -1 }), rec({ forUsdc: '1e9' }), rec({ checkedAt: 'no' })]) {
       const r = await request(app).post('/internal/checks').set('x-check-secret', SECRET).send(bad);
       expect(r.status).toBe(400);
       expect(r.body.error.code).toBe('invalid_input');
@@ -63,5 +63,10 @@ describe('POST /internal/checks (FR-FPC-001)', () => {
   it('FAIR_PRICE_URL must be a Bankr x402 URL, else it is ignored', () => {
     expect(loadConfig({ FAIR_PRICE_URL: URL }).fairPriceUrl).toBe(URL);
     expect(loadConfig({ FAIR_PRICE_URL: 'https://evil.example/0x2222222222222222222222222222222222222222/fair-price' }).fairPriceUrl).toBe('');
+  });
+
+  it('accepts a check for any supported stock', async () => {
+    const r = await request(app).post('/internal/checks').set('x-check-secret', SECRET).send(rec({ checkId: '8a1c2a4e-9b7d-4c1e-8f3a-2d5b6c7e8f92', stock: 'TSLAc', verdict: 'sell', reason: null, gapBps: 2, refUsd: '407.18794133' }));
+    expect(r.status).toBe(201);
   });
 });
