@@ -3,7 +3,7 @@
 > Where the project actually stands. A progress log, not requirements (those live in `PRD.md`).
 > Update at the end of every phase. Only write what was verified. If this file and the repo disagree, the repo wins.
 
-**Last updated:** 2026-11-26 13:40 WAT · **By:** Claude · **Commit:** see §2 / §10
+**Last updated:** 2026-12-24 18:40 WAT · **By:** Claude · **Commit:** see §2 / §10
 
 ---
 
@@ -12,7 +12,15 @@
 - **Active phase:** Phase 5 — polish + launch. Phase 4 is complete: Scout's first Holdtil refill confirmed 2026-11-27. Render (dry) + Vercel are live on https://holdtil.xyz (old holdtil.vercel.app redirects there, 308). Scout runs live hourly on GitHub Actions.
 - **Status:** Building. Deploy guide ready (P5-DEPLOY below). Checkpoint C (security review) next.
 - **Next step:** Live for everyone since 2026-11-30. Owner: Bankr skill test, application form (due Dec 5 EST), demo video, X posts. Claude: Checkpoint C follow-ups, submission docs.
-- **Blocked by:** nothing for Claude. Owner steps above.
+- **Blocked by:** nothing for Claude. Owner steps above, plus P6-VPS.
+
+**P6-VPS — move the API from Render to your VPS (owner; 2026-12-24)**
+- *What and why:* Render's free plan sleeps and is short on monthly hours, so refill checks now run late or time out. The setup files are in `deploy/vps/`. The app still runs on Render until you finish the move.
+- *Steps:* follow `docs/vps.md`, steps 1 to 6. Env names are in `deploy/vps/.env.example`; you type the values into `deploy/vps/.env.prod` on the VPS.
+- *How to check it worked:* `https://api.holdtil.xyz/health` says ok, and cron-job.org shows 200 for both jobs.
+- *What happens next:* Claude points `client/vercel.json` at the VPS in a one-line pull request.
+- *Tested by Claude 2026-12-24:* the image builds and runs with Caddy, `/health` and a dry tick work, rate limits count per visitor. The base images were local stand-ins (Docker Hub is blocked in the build session) and real HTTPS was not tested.
+- *Still open:* some ticks answered `500` in early December (last seen 2026-12-11). That comes from the API, not Render sleeping; the move may not fix it. Check `docker compose logs api` and the cron-job.org response body when it happens again.
 
 **P5-LIVE-ALL — turn on real refills for every user, users pay their own gas (owner; after P5-DEPLOY incl. Part 0)**
 - *What and why:* every user's agents get real refills under the limits they set themselves, with a $25 site-wide emergency cap. Each refill also sells $0.02 of the same stock to your fee wallet, which pays back the spender's gas. You never pay users' gas.
@@ -340,6 +348,7 @@ Status: ⬜ to do · ✅ done
 |---|---|---|
 | Claude Code cloud environment → Environment variables (claude.ai/code → environment selector → settings icon) | **Dev values only**: `BASE_RPC_URL=https://mainnet.base.org`, dev CDP keys, `SESSION_SECRET`/`TICK_SECRET` (random dev values) | You, and any session in that environment. Keep the environment personal (don't share it). |
 | Claude Code cloud environment → Network access | Custom: `mainnet.base.org`, `api.cdp.coinbase.com`, `x402stock.xyz` (+ tick "include default list") | — |
+| VPS → `/opt/holdtil/deploy/vps/.env.prod` (chmod 600, git-ignored; after the move) | Same **prod values** as Render | You only (and anyone with root on that VPS) |
 | Render → service → Environment | **Prod values**: prod `MONGODB_URI`, prod CDP keys, CDP RPC URL, prod secrets | You only |
 | Vercel → project → Environment Variables | Only public `VITE_` values (API URL). Never secrets. | Public (ships to browsers) |
 
