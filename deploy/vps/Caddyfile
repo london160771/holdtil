@@ -1,0 +1,13 @@
+{
+	# Requests come through Vercel, which has no fixed IP list. Keep the visitor IP Vercel sends in
+	# X-Forwarded-For; without this every user would share Vercel's IP in the rate limits.
+	# Works with TRUST_PROXY_HOPS=2. Direct callers can fake that header, same as on Render; the
+	# shared sign-in cap (Checkpoint C #5) covers that.
+	servers {
+		trusted_proxies static 0.0.0.0/0 ::/0
+	}
+}
+
+{$API_DOMAIN} {
+	reverse_proxy api:3001
+}

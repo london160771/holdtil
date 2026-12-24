@@ -1,0 +1,8 @@
+**
+!package.json
+!package-lock.json
+!*/package.json
+!server/src
+!server/scripts
+server/scripts/gate0/out
+**/.env*

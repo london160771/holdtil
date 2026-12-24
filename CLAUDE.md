@@ -64,7 +64,7 @@ P0 / P1 / Never: **PRD §26**. Screens: **PRD §21**. Endpoints: **PRD §14**.
 **Keys and secrets**
 - Keys live only in env vars, set by the owner by hand. Never commit, print, log or paste them in chat. Separate dev and prod keys.
 - Never ask the owner to paste a private key into chat. Tell them which env var to set and where.
-- Cloud build sessions get **dev values only** from the Claude Code cloud environment. Prod values live only in Render (server) — see PROJECT_STATE §11 "Where env values go". Tests use an in-memory MongoDB; never connect dev sessions to the prod database.
+- Cloud build sessions get **dev values only** from the Claude Code cloud environment. Prod values live only in Render and, after the move, in `deploy/vps/.env.prod` on the owner's VPS (server) — see PROJECT_STATE §11 "Where env values go". Tests use an in-memory MongoDB; never connect dev sessions to the prod database.
 
 **Addresses**
 - Every contract address (stock tokens, USDC, router, Chainlink feeds, Spend Permission Manager) comes from an official source (base.org/stocks, Coinbase Tokenized Stocks API, Chainlink docs, Base docs), lives in `server/src/config/addresses.js` with the source link beside it.
@@ -115,6 +115,7 @@ All in **PRD §11** (INV-1 to INV-7, state machine, error codes). Every one hold
 - Vite: any `VITE_` env var ships to the browser. Secrets stay server-side, unprefixed.
 - Express: async errors must reach the error handler. Check the installed major version.
 - Render free tier sleeps; the tick must be safe to run late or twice.
+- VPS (`deploy/vps/`, guide `docs/vps.md`): only cron-job.org starts a tick, so point it at one server only. Caddy must keep the incoming `X-Forwarded-For` (`trusted_proxies`), or all users share one rate limit. `.dockerignore` is an allow-list: new server folders must be added to it and the Dockerfile.
 - **B20 stocks are precompiles.** No bytecode (code `0xef`). Anvil forks can't run them (`OpcodeNotFound`). Test B20 flows with `eth_simulateV1` on a real Base node (see `server/scripts/gate0/spend-batch-sim.js`).
 - NVDAc has **8 decimals**, USDC 6, the NVDA feed 8. Read decimals on chain anyway.
 - Multi-stock: each agent has `stock` (default NVDAc). Old agents and refills without the field are NVDAc. Every stock needs a token, a Chainlink "Coinbase <TICKER>" feed and an Aerodrome pool in `addresses.js`, all from official sources.
